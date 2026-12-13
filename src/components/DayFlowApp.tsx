@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import {
-  BarChart3,
   CheckCircle2,
   Inbox,
   Loader2,
@@ -39,7 +38,7 @@ interface DayFlowAppProps {
   session: Session;
 }
 
-type PrimaryTab = 'today' | 'progress' | 'inbox';
+type PrimaryTab = 'today' | 'inbox';
 type BucketFilter = 'all' | Exclude<TaskBucket, 'someday'>;
 
 const BUCKET_OPTIONS: { key: Exclude<TaskBucket, 'someday'>; label: string }[] = [
@@ -485,7 +484,7 @@ export function DayFlowApp({ session }: DayFlowAppProps) {
             DayFlow
           </span>
 
-          {/* Desktop 4-Tab Navigation: Today · Focus · Progress · Inbox */}
+          {/* Desktop 3-Tab Navigation: Today · Focus · Inbox */}
           <nav
             aria-label="Primary navigation"
             className="hidden sm:flex items-center gap-1 rounded-xl border border-stone-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900"
@@ -512,18 +511,6 @@ export function DayFlowApp({ session }: DayFlowAppProps) {
               }`}
             >
               Focus
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('progress')}
-              className={`rounded-lg px-3 py-1 text-xs font-medium transition-colors ${
-                activeTab === 'progress' && !focusPanelState.open
-                  ? 'bg-stone-100 text-slate-900 dark:bg-slate-800 dark:text-white'
-                  : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
-              }`}
-            >
-              Progress
             </button>
 
             <button
@@ -647,9 +634,9 @@ export function DayFlowApp({ session }: DayFlowAppProps) {
                 ))}
               </div>
             )}
+
+            <ProgressView tasks={tasks} />
           </>
-        ) : activeTab === 'progress' ? (
-          <ProgressView tasks={tasks} />
         ) : (
           <>
             <QuickAddBar selectedDate={selectedDate} mode="someday" onAdd={handleQuickAdd} />
@@ -664,12 +651,12 @@ export function DayFlowApp({ session }: DayFlowAppProps) {
         )}
       </main>
 
-      {/* Mobile 4-Tab Bottom Navigation: Today · Focus · Progress · Inbox */}
+      {/* Mobile 3-Tab Bottom Navigation: Today · Focus · Inbox */}
       <nav
         aria-label="Mobile navigation"
         className="sm:hidden fixed bottom-0 inset-x-0 z-40 border-t border-stone-200/80 bg-white/90 backdrop-blur-lg dark:border-slate-800/80 dark:bg-slate-950/90 px-3 pt-2 pb-[max(0.65rem,env(safe-area-inset-bottom))]"
       >
-        <div className="mx-auto grid max-w-md grid-cols-4 gap-1">
+        <div className="mx-auto grid max-w-md grid-cols-3 gap-1">
           <button
             type="button"
             onClick={() => setActiveTab('today')}
@@ -694,19 +681,6 @@ export function DayFlowApp({ session }: DayFlowAppProps) {
           >
             <Timer className="h-4.5 w-4.5" />
             <span>Focus</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveTab('progress')}
-            className={`flex flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[11px] font-medium transition-colors ${
-              activeTab === 'progress' && !focusPanelState.open
-                ? 'text-indigo-600 dark:text-indigo-400'
-                : 'text-slate-500 dark:text-slate-400'
-            }`}
-          >
-            <BarChart3 className="h-4.5 w-4.5" />
-            <span>Progress</span>
           </button>
 
           <button
