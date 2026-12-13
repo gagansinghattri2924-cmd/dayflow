@@ -280,13 +280,10 @@ export function FocusTimerPanel({
       role="dialog"
       aria-modal="true"
       aria-label="Focus Mode"
-      className="fixed inset-0 z-50 flex flex-col bg-stone-50 text-slate-900 dark:bg-[#070913] dark:text-slate-100 overflow-y-auto"
+      className="fixed inset-0 z-50 flex flex-col bg-stone-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 overflow-y-auto"
     >
-      {/* Ambient Obsidian-Indigo Aurora Backdrop */}
-      <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,rgba(99,102,241,0.14),transparent_60%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(99,102,241,0.22),transparent_60%)]" />
-
       {/* Minimal Top Bar */}
-      <header className="relative z-10 flex items-center justify-between px-4 py-3.5 sm:px-8 border-b border-stone-200/70 bg-white/60 backdrop-blur-md dark:border-white/10 dark:bg-slate-950/50">
+      <header className="relative z-10 flex items-center justify-between px-4 py-3.5 sm:px-8 border-b border-stone-200/80 bg-stone-50/90 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-950/90">
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-indigo-400/30 bg-indigo-500/12 text-indigo-600 dark:text-indigo-300">
             <Timer className="h-4 w-4" />
@@ -411,10 +408,10 @@ export function FocusTimerPanel({
             </div>
           )}
 
-          {/* Immersive Timer Glass Card */}
-          <div className="relative overflow-hidden rounded-3xl border border-stone-200/90 bg-white/85 backdrop-blur-xl shadow-[inset_0_1px_0_0_rgba(255,255,255,0.9),0_20px_50px_-20px_rgba(15,23,42,0.16)] dark:border-white/10 dark:bg-slate-900/60 dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08),0_28px_60px_-24px_rgba(0,0,0,0.85)] p-6 sm:p-8 text-center space-y-6">
+          {/* Calm Timer Card */}
+          <div className="relative overflow-hidden rounded-3xl border border-stone-200/90 bg-white dark:border-slate-800 dark:bg-slate-900/70 p-6 sm:p-8 text-center space-y-6">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50/90 px-3 py-1 text-[11px] font-medium text-slate-500 dark:border-white/10 dark:bg-white/5 dark:text-slate-300">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-3 py-1 text-[11px] font-medium text-slate-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
                 <Lock className="h-3 w-3 text-indigo-500 dark:text-indigo-400" />
                 {activeTask ? 'Single-Task Focus' : 'Deep Work Block'}
               </span>
@@ -423,25 +420,24 @@ export function FocusTimerPanel({
               </h2>
             </div>
 
-            {/* Large Glowing SVG Radial Countdown Ring + Breathing Aura */}
-            <div className="relative mx-auto flex h-68 w-68 items-center justify-center">
+            {/* Radial Countdown Ring + Subtle Breathing Aura */}
+            <div className="relative mx-auto flex h-64 w-64 items-center justify-center">
               {isRunning && (
                 <div
                   aria-hidden="true"
-                  className="animate-dayflow-breathe pointer-events-none absolute inset-4 rounded-full bg-gradient-to-tr from-indigo-500/25 via-violet-500/20 to-sky-400/20 blur-2xl"
+                  className="animate-dayflow-breathe pointer-events-none absolute inset-6 rounded-full bg-indigo-500/15 blur-2xl"
                 />
               )}
 
               <svg
-                className="relative h-68 w-68 -rotate-90 drop-shadow-[0_0_18px_rgba(99,102,241,0.35)]"
+                className="relative h-64 w-64 -rotate-90"
                 viewBox="0 0 264 264"
                 aria-hidden="true"
               >
                 <defs>
                   <linearGradient id="focus-ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
                     <stop offset="0%" stopColor={streakPaused ? '#f59e0b' : '#6366f1'} />
-                    <stop offset="50%" stopColor={streakPaused ? '#fb7185' : '#8b5cf6'} />
-                    <stop offset="100%" stopColor={streakPaused ? '#f59e0b' : '#38bdf8'} />
+                    <stop offset="100%" stopColor={streakPaused ? '#fb7185' : '#818cf8'} />
                   </linearGradient>
                 </defs>
                 <circle
@@ -449,8 +445,8 @@ export function FocusTimerPanel({
                   cy="132"
                   r={ringRadius}
                   fill="none"
-                  strokeWidth="8.5"
-                  className="stroke-stone-200/90 dark:stroke-white/10"
+                  strokeWidth="7"
+                  className="stroke-stone-200 dark:stroke-slate-800"
                 />
                 <circle
                   cx="132"
