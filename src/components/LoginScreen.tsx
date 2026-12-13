@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react';
+import type { Session } from '@supabase/supabase-js';
 import {
   AlertCircle,
+  CheckCircle2,
   Eye,
   EyeOff,
   Loader2,
@@ -13,13 +15,27 @@ import {
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { useTheme } from '../lib/useTheme';
 
-export function LoginScreen() {
+type AuthMode = 'signin' | 'signup';
+
+interface LoginScreenProps {
+  onSessionCreated?: (session: Session) => void;
+}
+
+export function LoginScreen({ onSessionCreated }: LoginScreenProps) {
   const { theme, toggleTheme } = useTheme();
+  const [mode, setMode] = useState<AuthMode>('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+  const handleModeChange = (nextMode: AuthMode) => {
+    setMode(nextMode);
+    setErrorMessage(null);
+    setSuccessMessage(null);
+  };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -28,18 +44,52 @@ export function LoginScreen() {
       return;
     }
 
+    const trimmedEmail = email.trim();
     setErrorMessage(null);
+    setSuccessMessage(null);
     setLoading(true);
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
+    if (mode === 'signin') {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: trimmedEmail,
+        password,
+      });
+
+      if (error) {
+        setErrorMessage(error.message);
+        setLoading(false);
+        return;
+      }
+
+      if (data.session && onSessionCreated) {
+        onSessionCreated(data.session);
+      }
+      return;
+    }
+
+    const { data, error } = await supabase.auth.signUp({
+      email: trimmedEmail,
       password,
+      options: {
+        emailRedirectTo: window.location.origin,
+      },
     });
 
     if (error) {
       setErrorMessage(error.message);
       setLoading(false);
+      return;
     }
+
+    if (data.session) {
+      onSessionCreated?.(data.session);
+      return;
+    }
+
+    setLoading(false);
+    setSuccessMessage(
+      `Account created! Check ${trimmedEmail} for a confirmation link to activate your workspace.`,
+    );
   };
 
   return (
@@ -69,11 +119,49 @@ export function LoginScreen() {
         </div>
 
         <div className="rounded-2xl border border-stone-200/90 bg-white/95 dark:border-slate-800/90 dark:bg-slate-900/80 backdrop-blur-xl p-6 sm:p-8 shadow-xl shadow-slate-200/60 dark:shadow-black/50">
-          <div className="mb-6 flex items-center justify-between">
+          {/* Sign In / Create Account Toggle Tabs */}
+          <div
+            role="tablist"
+            aria-label="Authentication mode"
+            className="mb-6 grid grid-cols-2 rounded-xl border border-stone-200 bg-stone-100/80 p-1 dark:border-slate-800 dark:bg-slate-950/70"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'signin'}
+              onClick={() => handleModeChange('signin')}
+              className={`rounded-lg py-2 text-xs font-medium transition-colors ${
+                mode === 'signin'
+                  ? 'bg-white text-slate-900 shadow-2xs dark:bg-slate-800 dark:text-white'
+                  : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+              }`}
+            >
+              Sign In
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'signup'}
+              onClick={() => handleModeChange('signup')}
+              className={`rounded-lg py-2 text-xs font-medium transition-colors ${
+                mode === 'signup'
+                  ? 'bg-white text-slate-900 shadow-2xs dark:bg-slate-800 dark:text-white'
+                  : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
+              }`}
+            >
+              Create Account
+            </button>
+          </div>
+
+          <div className="mb-5 flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-medium text-slate-900 dark:text-white">Sign in</h2>
+              <h2 className="text-lg font-medium text-slate-900 dark:text-white">
+                {mode === 'signin' ? 'Welcome back' : 'Create your workspace'}
+              </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Private workspace &mdash; sign in with your account credentials.
+                {mode === 'signin'
+                  ? 'Sign in with your email and password.'
+                  : 'Every account gets an isolated private workspace.'}
               </p>
             </div>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-stone-100 px-2.5 py-1 text-[11px] font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300">
@@ -99,6 +187,13 @@ export function LoginScreen() {
             <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3.5 text-xs text-rose-700 dark:text-rose-200">
               <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-rose-500 dark:text-rose-400" />
               <span>{errorMessage}</span>
+            </div>
+          )}
+
+          {successMessage && (
+            <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-xs text-emerald-700 dark:text-emerald-200">
+              <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400" />
+              <span>{successMessage}</span>
             </div>
           )}
 
@@ -137,11 +232,12 @@ export function LoginScreen() {
                 <input
                   id="password"
                   type={showPassword ? 'text' : 'password'}
-                  autoComplete="current-password"
+                  autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
                   required
+                  minLength={mode === 'signup' ? 6 : undefined}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••••••"
+                  placeholder={mode === 'signup' ? 'At least 6 characters' : '••••••••••••'}
                   className="w-full rounded-xl border border-stone-200 bg-stone-50 pl-10 pr-10 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-800 dark:bg-slate-950/80 dark:text-white dark:placeholder:text-slate-600 dark:focus:bg-slate-950"
                 />
                 <button
@@ -163,10 +259,12 @@ export function LoginScreen() {
               {loading ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Signing in...
+                  {mode === 'signin' ? 'Signing in...' : 'Creating account...'}
                 </>
-              ) : (
+              ) : mode === 'signin' ? (
                 'Sign in to DayFlow'
+              ) : (
+                'Create Account'
               )}
             </button>
           </form>

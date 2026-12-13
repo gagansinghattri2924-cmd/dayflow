@@ -46,7 +46,7 @@ export function App() {
 
   // Strictly gate all task data & views behind an authenticated Supabase session
   if (!session) {
-    return <LoginScreen />;
+    return <LoginScreen onSessionCreated={(nextSession) => setSession(nextSession)} />;
   }
 
   return <DayFlowApp session={session} />;
